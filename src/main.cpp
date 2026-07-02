@@ -1,31 +1,21 @@
 #include "OrderBook.h"
-#include<iostream>
-#include <chrono> // For std::this_thread::sleep_for
+#include "TCPServer.h"
+#include <iostream>
 
-
-// standard producer consumer problem.
 int main() {
     std::cout << "Booting Multithreaded Engine...\n";
-    OrderBook engine; // Constructor automatically gets the background thread.
+    
+    // 1. Initialize Thread-Safe OrderBook
+    // The background matching thread starts immediately upon construction.
+    OrderBook engine; 
 
-    // Main thread acts as "producer".
-    engine.addOrder({1, 101, OrderType::SELL, 100.50, 50});
-    engine.addOrder({2, 102, OrderType::SELL, 102.00, 30});
-    engine.addOrder({3, 103, OrderType::SELL, 99.00, 20});
+    // 2. Initialize the TCP Server on Port 8080
+    // We pass a reference to 'engine' so the server can push orders into it.
+    TCPServer server(8080, engine);
 
-    // Let the main thread sleep for a tiny fraction to see the engine wait safely
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    engine.printStatus();
-
-    // add an aggressive buyer
-    engine.addOrder({4, 201, OrderType::BUY, 101.00, 60});// should buy 20 units from seller 3 and 40 units from seller 1.
-
-    // Give the background thread time to wake up, match, and print before main() exits
-    std::this_thread::sleep_for(std::chrono::milliseconds(100));
-
-    engine.printStatus();
-
-    std::cout << "Shutting down engine safely...\n";
+    // 3. Start listening for incoming connections
+    // This blocks the main thread, acting as the primary entry point for network traffic.
+    server.start();
 
     return 0;
 }
