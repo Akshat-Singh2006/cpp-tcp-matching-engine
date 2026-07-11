@@ -42,6 +42,22 @@ struct SellComparator {
 
 class OrderBook {
 private:
+    // Hide the constructor so no one can instantiate this class manually
+    // Constructor initialization
+    OrderBook() : isRunning(true) {
+        // spawn the thread which will run processMatches.
+        matchingThread = std::thread(&OrderBook::processMatches, this);
+    }
+
+    // Destructor: clean up the thread before object is destroyed.
+    ~OrderBook() {
+        isRunning = false;
+        matchCondVar.notify_all(); // wake up the thread so it can exit.
+        if(matchingThread.joinable()) {
+            matchingThread.join();
+        }
+    }
+
     // users dont need to know about how heaps are working
     std::priority_queue<Order, std::vector<Order>, BuyComparator> buyBook;
     std::priority_queue<Order, std::vector<Order>, SellComparator> sellBook;
@@ -56,8 +72,15 @@ private:
     void processMatches();
 
 public:
-    OrderBook(); // constructor to launch thread.
-    ~OrderBook(); // destructor to join thread safely.
+    // The Global Access Point
+    static OrderBook& getInstance() {
+        static OrderBook instance; // Guaranteed thread-safe initialization
+        return instance;
+    }
+
+    // Delete copy constructor and assignment operator to prevent cloning
+    OrderBook(const OrderBook&) = delete;
+    void operator=(const OrderBook&) = delete;
     
     void addOrder(const Order& order);
     void printStatus(); // for debugging

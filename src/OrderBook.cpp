@@ -1,21 +1,6 @@
 #include "OrderBook.h"
 #include<algorithm>
 
-// Constructor initialization
-OrderBook::OrderBook() : isRunning(true) {
-    // spawn the thread which will run processMatches.
-    matchingThread = std::thread(&OrderBook::processMatches, this);
-}
-
-// Destructor: clean up the thread before object is destroyed.
-OrderBook::~OrderBook() {
-    isRunning = false;
-    matchCondVar.notify_all(); // wake up the thread so it can exit.
-    if(matchingThread.joinable()) {
-        matchingThread.join();
-    }
-}
-
 void OrderBook::addOrder(const Order& order) {
     {
         // Critical section: lock the heaps before pushing.
