@@ -3,7 +3,7 @@
 #include <sstream> // to convert a string into a data stream.
 #include <vector>
 #include <thread>
-#include<cstring> // required for memset()
+#include <cstring> // required for memset()
 
 // Tell the compiler to link the Windows network library
 #pragma comment(lib, "ws2_32.lib")

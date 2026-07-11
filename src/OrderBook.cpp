@@ -26,6 +26,7 @@ void OrderBook::addOrder(const Order& order) {
         else {
             sellBook.push(order);
         }
+        // --comment this out for benchmarking--
         std::cout << "Added Order ID: " << order.orderId << " | "
                 << (order.type == OrderType::BUY ? "BUY" : "SELL")
                 << " | Price: $" << order.price << " | Qty: " << order.quantity << "\n";
@@ -61,6 +62,7 @@ void OrderBook::processMatches() {
                 // decide the final price according to who came first.
                 double executePrice = (topBuy.orderId < topSell.orderId) ? topBuy.price : topSell.price;
 
+                // --comment this out for benchmark--
                 std::cout << "Trade Executed: " << tradeQuantity 
                         << " units at $" << executePrice // deal at the decided price.
                         << " (Buyer ID: " << topBuy.clientId
